@@ -5,7 +5,12 @@ import React from 'react';
 import Button from '../../common/misc/Button';
 import Logo from './Logo';
 import UserContinueButton from './UserContinueButton';
-import UserMenu from '../../common/misc/userMenu/UserMenu';
+import UserMenu from './UserMenu';
+import {
+    callUrl,
+    loginUrl,
+    organizeUrl,
+} from '../../utils/urls';
 
 
 const mapStateToProps = state => ({
@@ -25,8 +30,7 @@ export default class Header extends React.Component {
         const redirPath = (this.props.currentPath == '/')?
             '/dashboard' : this.props.currentPath;
 
-        const loginUrl = '//www.' + process.env.ZETKIN_DOMAIN
-            + '/dashboard';
+        const loginHref = loginUrl(redirPath);
 
         let userWidget;
         let organizeLink;
@@ -48,10 +52,10 @@ export default class Header extends React.Component {
             let callAssignments = this.props.assignments.getIn(['assignmentList', 'items']);
 
             if (callAssignments && callAssignments.size > 0) {
-                let callUrl = '//call.' + process.env.ZETKIN_DOMAIN + '/';
+                let callHref = callUrl('/');
 
                 callLink = (
-                    <Button href={  callUrl } labelMsg="header.call"
+                    <Button href={  callHref } labelMsg="header.call"
                             className="Header-navLink linkCall"/>
                 );
             }
@@ -61,17 +65,19 @@ export default class Header extends React.Component {
             let isOfficial = memberships && !!memberships.find(item => item.get('role') != null);
 
             if (isOfficial) {
-                const organizeUrl = process.env.ZETKIN_APP_URL + '/organize';
+                const organizeHref = organizeUrl();
 
-                organizeLink = (
-                    <Button href={ organizeUrl } labelMsg="header.organize"
-                        className="Header-navLink linkOrganize"/>
-                );
+                if (organizeHref) {
+                    organizeLink = (
+                        <Button href={ organizeHref } labelMsg="header.organize"
+                            className="Header-navLink linkOrganize"/>
+                    );
+                }
             }
         }
         else {
             userWidget = (
-                <Button href={ loginUrl } labelMsg="header.login"
+                <Button href={ loginHref } labelMsg="header.login"
                     className="Header-loginButton"/>
             );
         }

@@ -8,6 +8,7 @@ import immutable from 'immutable';
 import React from 'react';
 import ReactDOM from 'react-dom';
 import Z from 'zetkin';
+import LocalZ from '../utils/localZetkin';
 import { addLocaleData } from 'react-intl';
 import svLocaleData from 'react-intl/locale-data/sv';
 import daLocaleData from 'react-intl/locale-data/da';
@@ -22,12 +23,16 @@ import routes from '../components/routes';
 
 
 const USE_TLS = (process.env.ZETKIN_USE_TLS == '1');
+const USE_LOCAL_API = (process.env.ZETKIN_USE_LOCAL_API == '1');
 
 
 window.onload = function() {
-    Z.configure({
+    const Zetkin = USE_LOCAL_API? LocalZ : Z;
+
+    Zetkin.configure({
         clientId: process.env.ZETKIN_APP_ID,
         zetkinDomain: process.env.ZETKIN_DOMAIN,
+        baseUrl: '/api/v1',
         port: USE_TLS? 443 : 80,
         ssl: USE_TLS,
     });
@@ -41,14 +46,14 @@ window.onload = function() {
 
     let token = cookie.get('apiAccessToken');
     if (token) {
-        Z.setAccessToken(token);
+        Zetkin.setAccessToken(token);
     }
 
     let stateElem = document.getElementById('App-initialState');
     let stateJson = stateElem.innerText || stateElem.textContent;
     let initialState = immutable.fromJS(JSON.parse(stateJson));
 
-    let store = configureStore(initialState, Z);
+    let store = configureStore(initialState, Zetkin);
     let props = {
         routes,
         history: browserHistory

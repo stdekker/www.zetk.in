@@ -3,6 +3,7 @@ import { FormattedMessage as Msg } from 'react-intl';
 
 import FormattedLink from '../../../../common/misc/FormattedLink';
 import LoadingIndicator from '../../../../common/misc/LoadingIndicator';
+import { callUrl } from '../../../../utils/urls';
 
 
 export default class AssignmentList extends React.Component {
@@ -72,8 +73,7 @@ const AssignmentListItem = props => {
     let title = assignment.get('title');
     let description = assignment.get('description');
     let infoHref = '/call-assignments/' + assignment.get('id');
-    let callHref = '//call.' + process.env.ZETKIN_DOMAIN
-            + '/assignments/' + assignment.get('id') + '/call';
+    let callHref = callUrl('/assignments/' + assignment.get('id') + '/call');
 
     return (
         <li className="AssignmentListItem">

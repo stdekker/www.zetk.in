@@ -1,11 +1,11 @@
 import React from 'react';
 
+import { orgAvatarUrl } from '../../utils/urls';
 
 export default class OrgAvatar extends React.Component {
     render() {
         const orgId = this.props.orgId;
-        const avatarDomain = '//api.' + process.env.ZETKIN_DOMAIN;
-        const avatarSrc = avatarDomain + '/v1/orgs/' + orgId + '/avatar';
+        const avatarSrc = orgAvatarUrl(orgId);
 
         return (
             <div className="OrgAvatar">

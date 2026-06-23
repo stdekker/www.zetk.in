@@ -3,11 +3,13 @@ const path = require('path');
 const webpack = require('webpack');
 
 const APP_ID = process.env.ZETKIN_APP_ID || 'a4';
+const APP_URL = process.env.ZETKIN_APP_URL || '';
 const USE_TLS = process.env.ZETKIN_USE_TLS || 0;
+const USE_LOCAL_API = process.env.ZETKIN_USE_LOCAL_API || 0;
 const DOMAIN = process.env.ZETKIN_DOMAIN;
 
 const NODE_ENV = process.env.NODE_ENV || 'development';
-const WEBPACK_HOST = process.env.WEBPACK_HOST || 'www.dev.zetkin.org';
+const WEBPACK_HOST = process.env.WEBPACK_HOST || '127.0.0.1';
 const WEBPACK_PORT = parseInt(process.env.WEBPACK_PORT) || 81;
 
 const config = {
@@ -74,7 +76,9 @@ const config = {
             'process.env.NODE_ENV': JSON.stringify(NODE_ENV),
             'process.env.ZETKIN_DOMAIN': JSON.stringify(DOMAIN),
             'process.env.ZETKIN_APP_ID': JSON.stringify(APP_ID),
+            'process.env.ZETKIN_APP_URL': JSON.stringify(APP_URL),
             'process.env.ZETKIN_USE_TLS': JSON.stringify(USE_TLS),
+            'process.env.ZETKIN_USE_LOCAL_API': JSON.stringify(USE_LOCAL_API),
         }),
         new webpack.NoEmitOnErrorsPlugin(),
     ],

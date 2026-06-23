@@ -8,6 +8,7 @@ import Header from './header/Header';
 import { campaign } from '../store/campaigns';
 import { organization } from '../store/orgs';
 import CleanStateJson from '../common/misc/CleanStateJson';
+import { appUrl } from '../utils/urls';
 
 
 @injectIntl
@@ -39,11 +40,10 @@ export default class App extends React.Component {
             );
         }
 
-        let url = 'http://www.' + process.env.ZETKIN_DOMAIN + path;
+        let url = appUrl(path);
         let title = 'Zetkin';
         let desc = 'Zetkin '
-        let imageUrl = 'http://www.' + process.env.ZETKIN_DOMAIN
-            + '/static/images/social_image.jpg';
+        let imageUrl = appUrl('/static/images/social_image.jpg');
 
         if (this.props.params.orgId) {
             let org = organization(this.props.fullState, this.props.params.orgId);

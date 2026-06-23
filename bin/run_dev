@@ -1,17 +1,39 @@
 #! /bin/bash -ex
 
+CONTAINER_NAME=www_zetk_in
+
+if docker container inspect "$CONTAINER_NAME" >/dev/null 2>&1; then
+    CONTAINER_STATE=$(docker container inspect -f '{{.State.Status}}' "$CONTAINER_NAME")
+
+    if [ "$CONTAINER_STATE" = "running" ]; then
+        read -r -p "Container $CONTAINER_NAME is already running. Remove and restart it? [y/N] " REPLY
+
+        if [[ ! "$REPLY" =~ ^[Yy]$ ]]; then
+            echo "Aborting. Existing container left running."
+            exit 1
+        fi
+    else
+        echo "Removing stale container $CONTAINER_NAME ($CONTAINER_STATE)."
+    fi
+
+    docker rm -f "$CONTAINER_NAME"
+fi
+
 docker run \
     -v $PWD/static:/var/app/static \
     -v $PWD/bin:/var/app/bin \
     -v $PWD/locale:/var/app/locale \
     -v $PWD/src:/var/app/src \
-    --name www_zetk_in \
+    --name "$CONTAINER_NAME" \
     --env TOKEN_SECRET=012345678901234567890123 \
-    --env ZETKIN_LOGIN_URL=http://login.dev.zetkin.org \
+    --env ZETKIN_USE_LOCAL_API=${ZETKIN_USE_LOCAL_API:-1} \
+    --env ZETKIN_LOGIN_URL=${ZETKIN_LOGIN_URL:-/login} \
     --env ZETKIN_APP_ID=1dde6e317a974537b2a0c822e29c8694 \
     --env ZETKIN_APP_KEY=NzBhZTMzN2UtNjk4My00YmViLTlmYTktZDgxZjc0MWUxZTE1 \
-    --env ZETKIN_DOMAIN=dev.zetkin.org \
-    -p 80:80 \
+    --env ZETKIN_DOMAIN=${ZETKIN_DOMAIN:-localhost} \
+    --env ZETKIN_APP_URL=${ZETKIN_APP_URL:-http://localhost:8080} \
+    --env WEBPACK_HOST=${WEBPACK_HOST:-127.0.0.1} \
+    -p 8080:80 \
     -p 81:81 \
     -t \
     -i \

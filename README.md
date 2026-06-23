@@ -32,27 +32,37 @@ $ ./bin/build_dev
 ```
 
 Docker will download all the requirements and create an image which you can
-then use to run the Zetkin Activist portal on your local port 80.
+then use to run the Zetkin Activist portal on `http://localhost:8080`.
 
 ```bash
 $ ./bin/run_dev
 ```
 
 The development version contains build scripts, component hot loading and
-other features to ease development.
+other features to ease development. By default, the app is served from
+`http://localhost:8080` and the webpack dev server serves assets from
+`http://127.0.0.1:81/static/`. The default development stack uses a local
+in-memory fixture API and local login flow, so `api.dev.zetkin.org` and
+`login.dev.zetkin.org` are not required.
 
-Edit your hosts file (e.g. `/etc/hosts`) to contain a line that maps
-www.dev.zetkin.org to your localhost.
+If you want to use the old `www.dev.zetkin.org` development flow with the
+external Zetkin dev API, opt out of the local API and add a hosts-file entry
+that maps `www.dev.zetkin.org` to your localhost.
 
 ```
 127.0.0.1       www.dev.zetkin.org
 ```
 
+For example:
+
+```bash
+$ ZETKIN_USE_LOCAL_API=0 ZETKIN_DOMAIN=dev.zetkin.org ZETKIN_LOGIN_URL=http://login.dev.zetkin.org WEBPACK_HOST=www.dev.zetkin.org ./bin/run_dev
+```
+
 This ensures that you can sign in to your local version of the portal using the
-development version of the Zetkin Platform API (api.dev.zetkin.org). Just point
-your browser to www.dev.zetkin.org, which is now your local version, and start
-using it. Edit javascript code and components will be reloaded instantly in
-your browser.
+development version of the Zetkin Platform API (`api.dev.zetkin.org`). In that
+mode, point your browser to `www.dev.zetkin.org:8080`. Edit javascript code and
+components will be reloaded instantly in your browser.
 
 __NOTE__: SCSS files are not hot reloaded. You must reload the page, or install
 a browser extension to reload just the CSS files, to see changes after editing

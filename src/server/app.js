@@ -19,11 +19,16 @@ import routes from '../components/routes';
 import ops from './ops';
 import { setPasswordResetToken } from '../actions/password';
 import { organization } from '../store/orgs';
+import { createLocalApiService } from '../utils/localApiData';
+import { createLocalZetkin } from '../utils/localZetkin';
+import localApiRouter, { localAuth } from './localApiRouter';
 
 const packageJson = require('../../../package.json');
 
 
 const SENTRY_DSN = process.env.SENTRY_DSN;
+const USE_LOCAL_API = process.env.ZETKIN_USE_LOCAL_API == '1';
+const localApiService = USE_LOCAL_API? createLocalApiService() : null;
 
 if (SENTRY_DSN) {
     const ravenConfig = {
@@ -51,6 +56,12 @@ const authOpts = {
 
 export default function initApp(messages) {
     const app = express();
+    const authHandlers = USE_LOCAL_API? localAuth(localApiService) : {
+        initialize: auth.initialize(authOpts),
+        login: auth.login(authOpts),
+        logout: auth.logout(authOpts),
+        validate: auth.validate(authOpts),
+    };
 
     if (SENTRY_DSN) {
         app.use(Raven.requestHandler());
@@ -61,7 +72,7 @@ export default function initApp(messages) {
         // Webpack dev server running on localhost.
         app.get('/static/main.js', function(req, res) {
             let wpMainJs = url.format({
-                hostname: req.host,
+                hostname: process.env.WEBPACK_HOST || req.hostname,
                 protocol: 'http',
                 port: process.env.WEBPACK_PORT || 81,
                 pathname: '/static/main.js',
@@ -78,19 +89,34 @@ export default function initApp(messages) {
 
     app.use(cookieParser());
     app.use(bodyParser.urlencoded({ extended: true }));
-    app.use(auth.initialize(authOpts));
-    app.get('/logout', auth.logout(authOpts));
-    app.get('/login', auth.login(authOpts));
+    app.use(bodyParser.json());
+
+    if (USE_LOCAL_API) {
+        app.use((req, res, next) => {
+            req.z = createLocalZetkin({
+                service: localApiService,
+                accessToken: req.cookies.apiAccessToken,
+            });
+            next();
+        });
+        app.use('/api/v1', localApiRouter(localApiService));
+    }
+    else {
+        app.use(authHandlers.initialize);
+    }
+
+    app.get('/logout', authHandlers.logout);
+    app.get('/login', authHandlers.login);
 
     app.get('/l10n', loadLocaleHandler());
 
     // Require authentication for some routes
-    app.get('/dashboard', auth.validate(authOpts));
-    app.get('/dashboard/*', auth.validate(authOpts));
-    app.get('/settings', auth.validate(authOpts));
-    app.get('/o/:orgId/groups/:groupId', auth.validate(authOpts));
+    app.get('/dashboard', authHandlers.validate);
+    app.get('/dashboard/*', authHandlers.validate);
+    app.get('/settings', authHandlers.validate);
+    app.get('/o/:orgId/groups/:groupId', authHandlers.validate);
 
-    app.use('/ops', auth.validate(authOpts), ops);
+    app.use('/ops', authHandlers.validate, ops);
     app.use(preloader(messages));
 
     app.get('*', (req, res, next) => {
@@ -204,7 +230,7 @@ export default function initApp(messages) {
     });
 
     app.post('/o/:orgId/surveys/:surveyId', formEndpoints.survey);
-    app.post('/forms/actionResponse', auth.validate(authOpts), formEndpoints.actionResponse);
+    app.post('/forms/actionResponse', authHandlers.validate, formEndpoints.actionResponse);
     app.post('/lost-password', formEndpoints.lostPassword);
     app.post('/reset-password', formEndpoints.resetPassword);
     app.post('/register', formEndpoints.register);
@@ -216,7 +242,7 @@ export default function initApp(messages) {
         let campaignId = req.params.campaign_id;
         let state = req.store.getState();
 
-        if (state.getIn(['orgs', 'orgList', 'items', orgId])
+        if (organization(state, orgId)
             && state.getIn(['campaigns', 'campaignList', 'items', campaignId])) {
             next();
         }
@@ -289,7 +315,7 @@ export default function initApp(messages) {
         }
     });
 
-    app.post('/verify/resend', auth.validate(authOpts), function(req, res, next) {
+    app.post('/verify/resend', authHandlers.validate, function(req, res, next) {
         req.z.resource('/users/me').get()
             .then(function(result) {
                 let user = result.data.data;
@@ -312,7 +338,7 @@ export default function initApp(messages) {
             });
     });
 
-    app.get('/verify/:code', auth.validate(authOpts), function(req, res, next) {
+    app.get('/verify/:code', authHandlers.validate, function(req, res, next) {
         req.z.resource('/users/me').get()
             .then(function(result) {
                 let user = result.data.data;

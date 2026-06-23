@@ -9,6 +9,7 @@ let port = process.env.APP_PORT || 80;
 let msgPath = path.join(__dirname, '../../locale');
 
 const USE_TLS = (process.env.ZETKIN_USE_TLS == '1')
+const USE_LOCAL_API = (process.env.ZETKIN_USE_LOCAL_API == '1')
 
 
 loadMessages(msgPath, (err, messages) => {
@@ -20,11 +21,13 @@ loadMessages(msgPath, (err, messages) => {
     let server = app.listen(port, function() {
         let addr = server.address();
 
-        Z.configure({
-            host: 'api.' + process.env.ZETKIN_DOMAIN,
-            port: USE_TLS? 443 : 80,
-            ssl: USE_TLS,
-        });
+        if (!USE_LOCAL_API) {
+            Z.configure({
+                host: 'api.' + process.env.ZETKIN_DOMAIN,
+                port: USE_TLS? 443 : 80,
+                ssl: USE_TLS,
+            });
+        }
 
         console.log('Listening on http://%s:%s', addr.address, addr.port);
     });

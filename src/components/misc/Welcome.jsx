@@ -5,6 +5,7 @@ import { FormattedMessage as Msg } from 'react-intl';
 
 import LoadingIndicator from '../../common/misc/LoadingIndicator';
 import { retrieveRecommendedOrganizations } from '../../actions/org';
+import { orgAvatarUrl } from '../../utils/urls';
 
 
 
@@ -50,9 +51,7 @@ export default class Welcome extends React.Component {
             }
             else if (recList.get('items').size) {
                 let orgItems = recList.get('items').toList().map(org => {
-                    const logoSrc = '//api.'
-                        + process.env.ZETKIN_DOMAIN + '/v1/orgs/'
-                        + org.get('id') + '/avatar';
+                    const logoSrc = orgAvatarUrl(org.get('id'));
 
                     return (
                         <li key={ org.get('id') }

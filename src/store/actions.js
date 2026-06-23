@@ -97,10 +97,14 @@ export default createReducer(initialState, {
     [types.RETRIEVE_CAMPAIGN_ACTIONS + '_FULFILLED']: (state, action) => {
         // Add org_id to action objects
         let actions = {};
-        action.payload.data.data.forEach(obj =>
+        action.payload.data.data.forEach(obj => {
+            const orgId = obj.campaign && obj.campaign.organization?
+                obj.campaign.organization.id.toString() : action.meta.orgId.toString();
+
             actions[obj.id] = Object.assign(obj, {
-                org_id: action.meta.orgId.toString(),
-            }));
+                org_id: orgId,
+            });
+        });
 
         return state
             .setIn(['actionList', 'error'], null)

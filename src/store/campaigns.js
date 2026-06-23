@@ -76,7 +76,8 @@ export default createReducer(initialState, {
     [types.RETRIEVE_CAMPAIGN + '_FULFILLED']: (state, action) => {
         let campaign = action.payload.data.data;
         campaign.id = campaign.id.toString();
-        campaign.org_id = action.meta.orgId;
+        campaign.org_id = campaign.organization?
+            campaign.organization.id.toString() : action.meta.orgId;
         campaign.isPending = false;
         campaign.error = null;
 
